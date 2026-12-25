@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Kül ve Gümüş</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="on-title" data-toxicity="normal">
+  <!-- ANA EKRAN / KAPAK -->
+  <section id="title-screen" class="title-screen" aria-label="Başlangıç Ekranı">
+    <div id="title-bg" class="title-bg"></div>
+    <div id="title-atmo" class="stage-atmo" aria-hidden="true"></div>
+    <div class="title-vignette" aria-hidden="true"></div>
+    <div class="title-panel">
+      <p class="title-eyebrow">Velen · Temerya Sınırı · Üçüncü Kuzey Savaşı Sonrası</p>
+      <h1 class="title-heading">Kül ve Gümüş</h1>
+      <p class="title-sub">Ayı Okulu'ndan Varek'in Üç Yıllık Kontratı</p>
+      <div class="title-actions">
+        <button id="btn-continue-game" class="btn btn-primary hidden" type="button">Devam Et</button>
+        <button id="btn-new-game" class="btn btn-primary" type="button">Yeni Oyun</button>
+        <button id="btn-title-slots" class="btn btn-secondary" type="button">Kayıtlar</button>
+        <button id="btn-title-sync" class="btn btn-ghost" type="button">☁ Bulut Kayıt</button>
+        <button id="btn-title-compare" class="btn btn-ghost" type="button">Arkadaşla Kıyasla</button>
+        <button id="btn-title-import" class="btn btn-ghost" type="button">JSON İçe Aktar</button>
+      </div>
+      <p id="title-save-meta" class="title-save-meta hidden"></p>
+      <p id="title-sync-meta" class="title-sync-meta hidden"></p>
+      <p class="title-hint">Tamamen çevrimdışı · Otomatik ve 3 slotlu kayıt · Kısayollar: 1–4, J, M, T, Esc</p>
+    </div>
+  </section>
+
+  <!-- ANA OYUN KABUĞU -->
+  <div id="app-shell" class="app-shell hidden">
+    <header id="top-hud" class="top-hud" role="banner">
+      <div class="hud-left">
+        <span id="bear-medallion" class="bear-medallion" title="Ayı Madalyonu sakin" aria-label="Ayı Madalyonu">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 7l2-3 3 2h4l3-2 2 3-1 6-6 7-6-7-1-6z"></path>
+            <circle cx="9.5" cy="11" r="1" fill="currentColor" stroke="none"></circle>
+            <circle cx="14.5" cy="11" r="1" fill="currentColor" stroke="none"></circle>
+            <path d="M10 15l2 1.5L14 15"></path>
+          </svg>
+        </span>
+        <span id="hud-year" class="hud-chip hud-year">Yıl I · Sonbahar</span>
+        <span id="hud-location" class="hud-location">Vranica</span>
+        <span id="hud-weather" class="hud-weather">Alacakaranlık</span>
+      </div>
+
+      <div class="hud-vitals">
+        <div class="vital-meter" title="Can Puanı">
+          <span class="vital-label">CAN</span>
+          <div class="meter-track">
+            <div id="hud-hp-fill" class="meter-fill meter-hp" style="width: 100%;"></div>
+          </div>
+          <span id="hud-hp-text" class="vital-value">100/100</span>
+        </div>
+
+        <div class="vital-meter" title="Toksisite">
+          <span class="vital-label">TOK</span>
+          <div class="meter-track">
+            <div id="hud-tox-fill" class="meter-fill meter-tox" style="width: 0%;"></div>
+          </div>
+          <span id="hud-tox-text" class="vital-value">0</span>
+        </div>
+
+        <span id="hud-kron" class="hud-chip hud-kron" title="Kron">120 Kr</span>
+      </div>
+
+      <nav class="hud-nav" aria-label="Defter ve Sistemler">
+        <button class="hud-btn hud-btn-village" id="btn-hud-village" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="hud-village-menu" title="Vranica Meydanı ve Kırık Testi arasında hızlı seyahat">Hızlı Seyahat ▾</button>
+        <button class="hud-btn" id="btn-toggle-narrative" type="button" aria-expanded="true" aria-controls="narrative-column" title="Metin panelini gizle (T)">Metni Gizle <kbd>T</kbd></button>
+        <button class="hud-btn" type="button" data-open-drawer="contract">Günlük <kbd>J</kbd><span id="hud-dot-journal" class="hud-unread-dot hidden" aria-hidden="true"></span></button>
+        <button class="hud-btn" type="button" data-open-drawer="inventory">Çanta</button>
+        <button class="hud-btn" type="button" data-open-drawer="alchemy">Simya</button>
+        <button class="hud-btn" type="button" data-open-drawer="bestiary">Bestiary<span id="hud-dot-bestiary" class="hud-unread-dot hidden" aria-hidden="true"></span></button>
+        <button class="hud-btn hud-btn-icon" id="btn-hud-mute" type="button" title="Sesi Kapat / Aç (M)" aria-label="Sesi Kapat veya Aç">🔊</button>
+        <button class="hud-btn hud-btn-icon" type="button" data-open-drawer="settings" title="Ayarlar">Ayarlar</button>
+      </nav>
+    </header>
+
+    <!-- HIZLI SEYAHAT MENÜSÜ -->
+    <div id="hud-village-menu" class="hud-village-menu hidden" role="menu" aria-label="Hızlı Seyahat">
+      <button type="button" class="hud-village-item" id="btn-village-square" role="menuitem">
+        <span class="village-item-title">⚒ Vranica Meydanı</span>
+        <span class="village-item-sub">Demirci Branko · İlan Panosu</span>
+      </button>
+      <button type="button" class="hud-village-item" id="btn-village-tavern" role="menuitem">
+        <span class="village-item-title">⚯ Kırık Testi Meyhanesi</span>
+        <span class="village-item-sub">Lenka Tezgâhı · Zar Masası</span>
+      </button>
+      <button type="button" class="hud-village-item is-return hidden" id="btn-village-return" role="menuitem">
+        <span class="village-item-title">↩ Ana Göreve Dön</span>
+        <span class="village-item-sub" id="village-return-sub">Kaldığın sahneye dön</span>
+      </button>
+    </div>
+
+    <main id="main-split" class="main-split">
+      <!-- SOL SÜTUN: SABİT SAHNE VE PORTRE (~%58) -->
+      <section id="stage-column" class="stage-column" aria-label="Sahne Görünümü">
+        <div class="stage-frame-wrap">
+          <div id="stage-box" class="stage-box">
+            <div id="stage-media" class="stage-media"></div>
+            <div id="stage-atmo" class="stage-atmo" aria-hidden="true"></div>
+            <div id="stage-npcs" class="stage-npcs-layer" aria-label="Sahnedeki Karakterler"></div>
+            <div id="stage-hotspots" class="stage-hotspots"></div>
+
+            <!-- Hotspot (Kanıt) Büyüteç İnceleme Kartı -->
+            <div id="hotspot-inspect-card" class="hotspot-inspect-card hidden" role="region" aria-label="Sahne İncelemesi"></div>
+
+            <!-- Savaş Vuruş Hissi Katmanı (Parlama & Yüzen Sayılar) -->
+            <div id="stage-fx-layer" class="stage-fx-layer" aria-hidden="true"></div>
+
+            <!-- Witcher 3 Diyalog Katmanı -->
+            <div id="dialogue-overlay" class="dialogue-overlay hidden" role="region" aria-label="Karakter Diyaloğu" aria-live="polite">
+              <div class="dlg-backdrop" aria-hidden="true"></div>
+              <div class="dlg-header">
+                <div class="dlg-speaker-meta">
+                  <strong id="dlg-speaker-name" class="dlg-speaker-name"></strong>
+                  <span id="dlg-speaker-attitude" class="dlg-attitude-badge"></span>
+                </div>
+                <span id="dlg-speaker-role" class="dlg-speaker-role"></span>
+              </div>
+              <div class="dlg-stage">
+                <div id="dlg-actor-wrap" class="dlg-actor-wrap">
+                  <img id="dlg-actor-img" class="dlg-actor-img" alt="" />
+                </div>
+                <div id="dlg-choices-panel" class="dlg-choices-panel hidden" role="menu" aria-label="Diyalog Seçenekleri"></div>
+              </div>
+              <div id="dlg-subtitle-bar" class="dlg-subtitle-bar hidden">
+                <div class="dlg-subtitle-content">
+                  <div class="dlg-sub-top">
+                    <span id="dlg-sub-speaker" class="dlg-sub-speaker"></span>
+                    <span id="dlg-sub-progress" class="dlg-sub-progress"></span>
+                  </div>
+                  <p id="dlg-sub-text" class="dlg-sub-text"></p>
+                </div>
+                <div class="dlg-subtitle-controls">
+                  <span class="dlg-hint">Devam <kbd>Boşluk</kbd></span>
+                  <button type="button" id="dlg-skip-btn" class="dlg-skip-btn">Hızlı Geç</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Savaş sırasında sahne içinde düşman kartı -->
+            <div id="combat-stage-overlay" class="combat-stage-overlay hidden" aria-live="polite">
+              <div class="combat-enemy-card">
+                <div id="combat-enemy-media" class="combat-enemy-media"></div>
+                <div class="combat-enemy-meta">
+                  <div class="combat-enemy-header">
+                    <strong id="combat-enemy-name">Düşman</strong>
+                    <span id="combat-enemy-cat" class="enemy-cat-badge">Kategori</span>
+                  </div>
+                  <div class="meter-track enemy-hp-track">
+                    <div id="combat-enemy-hp-fill" class="meter-fill meter-enemy" style="width: 100%;"></div>
+                  </div>
+                  <div class="combat-enemy-sub">
+                    <span id="combat-enemy-hp-text">0 / 0</span>
+                    <span id="combat-enemy-statuses" class="enemy-statuses"></span>
+                  </div>
+                  <div id="combat-enemy-intent" class="combat-enemy-intent"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Geliştirici Koordinat Ölçer -->
+            <div id="coord-overlay" class="coord-overlay hidden" aria-hidden="true">
+              <div class="coord-crosshair-x"></div>
+              <div class="coord-crosshair-y"></div>
+              <div id="coord-readout" class="coord-readout">ÖLÇER · %50.0, %50.0</div>
+              <div id="coord-npc-list" class="coord-npc-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="stage-footer" class="stage-footer">
+          <div id="speaker-portrait" class="speaker-portrait"></div>
+          <div class="speaker-meta">
+            <div class="speaker-name-row">
+              <strong id="speaker-name">Varek</strong>
+              <span id="speaker-attitude" class="attitude-badge">Sakin</span>
+            </div>
+            <span id="speaker-role" class="speaker-role">Ayı Okulu Witcher'ı</span>
+          </div>
+          <div id="observation-box" class="observation-box" aria-live="polite">
+            <span class="obs-label">Gözlem</span>
+            <p id="observation-text" class="obs-text">Sahnedeki halkalı noktaları inceleyebilir veya konuşma başlıklarını sorgulayabilirsin.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SAĞ SÜTUN: PARŞÖMEN ANLATI + SABİT SEÇİM PANELİ (~%42) -->
+      <section id="narrative-column" class="narrative-column" aria-label="Anlatı ve Eylemler">
+        <div id="narrative-scroll" class="narrative-scroll">
+          <div id="scene-header" class="scene-header">
+            <div class="scene-kicker-row">
+              <span id="scene-kicker" class="scene-kicker">Yıl I · Vranica</span>
+              <span id="active-buffs" class="active-buffs"></span>
+            </div>
+            <h2 id="scene-title" class="scene-title">Sahne Başlığı</h2>
+          </div>
+
+          <article id="narrative-prose" class="narrative-prose"></article>
+
+          <div id="dialogue-stream" class="dialogue-stream" aria-live="polite"></div>
+
+          <div id="combat-log" class="combat-log hidden" aria-live="polite"></div>
+        </div>
+
+        <div id="action-dock" class="action-dock">
+          <!-- Hikâye ve Sorgu Paneli -->
+          <div id="story-controls" class="story-controls">
+            <div id="topic-bar" class="topic-bar hidden" aria-label="Sorgu Konuları"></div>
+            <div id="choice-list" class="choice-list" aria-label="Seçimler"></div>
+          </div>
+
+          <!-- Savaş Kontrol Paneli -->
+          <div id="combat-controls" class="combat-controls hidden" aria-label="Savaş Eylemleri">
+            <div class="combat-player-strip">
+              <span id="combat-turn-label" class="combat-pill">Tur 1</span>
+              <span id="combat-vigor-label" class="combat-pill">Güç: 100</span>
+              <span id="combat-weapon-label" class="combat-pill">Silah: -</span>
+              <span id="combat-oil-label" class="combat-pill">Yağ: Yok</span>
+            </div>
+            <div id="combat-adrenaline-wrap" class="combat-adrenaline-wrap" title="Ayı Okulu Adrenalini: Ağır saldırı, savunma ve darbe göğüsleme ile dolar; 100 olduğunda sonraki Ağır Saldırı, İşaret veya Savunmayı güçlendirir.">
+              <span class="adrenaline-label">ADRENALİN</span>
+              <div class="meter-track adrenaline-track">
+                <div id="combat-adrenaline-fill" class="meter-fill meter-adrenaline" style="width: 0%;"></div>
+              </div>
+              <span id="combat-adrenaline-text" class="adrenaline-value">0/100</span>
+            </div>
+            <div class="combat-grid">
+              <button class="combat-btn" type="button" data-combat-action="light"><kbd>1</kbd> Hafif Saldırı</button>
+              <button class="combat-btn" type="button" data-combat-action="heavy"><kbd>2</kbd> Ağır Saldırı</button>
+              <button class="combat-btn" type="button" data-combat-action="parry"><kbd>3</kbd> Savunma</button>
+              <button class="combat-btn" type="button" data-combat-action="dodge"><kbd>4</kbd> Kaçınma</button>
+            </div>
+            <div class="combat-signs-row">
+              <button class="sign-btn" type="button" data-combat-sign="Igni">Igni</button>
+              <button class="sign-btn" type="button" data-combat-sign="Quen">Quen</button>
+              <button class="sign-btn" type="button" data-combat-sign="Yrden">Yrden</button>
+              <button class="sign-btn" type="button" data-combat-sign="Aard">Aard</button>
+            </div>
+            <div id="combat-potions-row" class="combat-potions-row"></div>
+            <div id="combat-retreat-row" class="combat-retreat-row hidden">
+              <button id="btn-combat-retreat" class="btn btn-small btn-ghost combat-retreat-btn" type="button">↩ Geri Çekil (Vranica Meydanı'na Dön)</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ÇEKMECE (DEFTER / ENVANTER / SİMYA / BESTIARY / AYARLAR) -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+  <aside id="journal-drawer" class="journal-drawer hidden" aria-label="Witcher Defteri">
+    <div class="drawer-header">
+      <div>
+        <h3 class="drawer-title">Witcher Defteri</h3>
+        <p id="drawer-subtitle" class="drawer-subtitle">Vranica Kontratı</p>
+      </div>
+      <button id="btn-close-drawer" class="btn-icon-close" type="button" aria-label="Kapat">×</button>
+    </div>
+    <div class="drawer-tabs" role="tablist">
+      <button type="button" class="drawer-tab" data-tab="contract">Kontrat</button>
+      <button type="button" class="drawer-tab" data-tab="clues">İpuçları<span id="tab-dot-clues" class="tab-unread-dot hidden" aria-hidden="true"></span></button>
+      <button type="button" class="drawer-tab" data-tab="characters">Karakterler<span id="tab-dot-characters" class="tab-unread-dot hidden" aria-hidden="true"></span></button>
+      <button type="button" class="drawer-tab" data-tab="bestiary">Bestiary<span id="tab-dot-bestiary" class="tab-unread-dot hidden" aria-hidden="true"></span></button>
+      <button type="button" class="drawer-tab" data-tab="chronicle">Kronik</button>
+      <button type="button" class="drawer-tab" data-tab="inventory">Envanter</button>
+      <button type="button" class="drawer-tab" data-tab="alchemy">Simya</button>
+      <button type="button" class="drawer-tab" data-tab="settings">Ayarlar</button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+
+  <!-- MODAL KÖKÜ -->
+  <div id="modal-root" class="modal-root hidden" role="dialog" aria-modal="true"></div>
+
+  <!-- BİLDİRİM TOASTLARI -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- KLASİK SCRIPT YÜKLEME (file:// UYUMLU) -->
+  <script src="js/data-world.js"></script>
+  <script src="js/story-core.js"></script>
+  <script src="js/story-y1.js"></script>
+  <script src="js/story-y2.js"></script>
+  <script src="js/story-y3.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/cloud-sync.js"></script>
+  <script src="js/contracts.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/dice.js"></script>
+  <script src="js/android-bridge.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>

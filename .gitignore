@@ -1,0 +1,17 @@
+node_modules/
+www/
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+*.keystore
+*.jks
+*.apk
+.DS_Store
+Thumbs.db
+ham-gorsel/
+ham-muzik/
+ham-ses/
+story-workspace/
+tools/
+*.log

@@ -1,0 +1,108 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Set up Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Prepare web assets and sync Capacitor Android
+        run: npm run cap:sync
+
+      - name: Generate app icons from protagonist portrait
+        run: |
+          python3 - <<'PY' || true
+          import os
+          from PIL import Image, ImageDraw
+          src = "assets/portraits/protagonist.webp"
+          if not os.path.exists(src):
+              raise SystemExit(0)
+          im = Image.open(src).convert("RGBA")
+          w, h = im.size
+          side = min(w, h)
+          left = (w - side) // 2
+          top = max(0, int((h - side) * 0.15))
+          crop = im.crop((left, top, left + side, top + side))
+          bg_color = (15, 13, 11, 255)
+          densities = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          for folder, size in densities.items():
+              out_dir = os.path.join("android/app/src/main/res", folder)
+              os.makedirs(out_dir, exist_ok=True)
+              sq = Image.new("RGBA", (size, size), bg_color)
+              sq.paste(crop.resize((size, size), Image.LANCZOS), (0, 0), crop.resize((size, size), Image.LANCZOS))
+              sq.save(os.path.join(out_dir, "ic_launcher.png"))
+              mask = Image.new("L", (size, size), 0)
+              ImageDraw.Draw(mask).ellipse((0, 0, size - 1, size - 1), fill=255)
+              rnd = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+              rnd.paste(sq, (0, 0), mask)
+              rnd.save(os.path.join(out_dir, "ic_launcher_round.png"))
+              fg_size = int(size * 108 / 48)
+              fg = Image.new("RGBA", (fg_size, fg_size), (0, 0, 0, 0))
+              inner = int(fg_size * 0.72)
+              pad = (fg_size - inner) // 2
+              c_res = crop.resize((inner, inner), Image.LANCZOS)
+              fg.paste(c_res, (pad, pad), c_res)
+              fg.save(os.path.join(out_dir, "ic_launcher_foreground.png"))
+          print("Generated launcher icons successfully.")
+          PY
+
+      - name: Build Debug APK with Gradle
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Stage APK file
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk kul-ve-gumus-android.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kul-ve-gumus-android-apk
+          path: kul-ve-gumus-android.apk
+          retention-days: 30
+
+      - name: Publish APK to GitHub Release (latest-apk)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view latest-apk >/dev/null 2>&1; then
+            gh release upload latest-apk kul-ve-gumus-android.apk --clobber
+            gh release edit latest-apk --notes "Son otomatik Android APK derlemesi ($(date -u '+%Y-%m-%d %H:%M UTC'))."
+          else
+            gh release create latest-apk kul-ve-gumus-android.apk \
+              --title "Kül ve Gümüş — Android APK (Güncel)" \
+              --notes "İlk otomatik Android APK derlemesi ($(date -u '+%Y-%m-%d %H:%M UTC'))." \
+              --latest
+          fi

@@ -1,0 +1,18 @@
+{
+	"appId": "com.alpofrivia.kulvegumus",
+	"appName": "Kül ve Gümüş",
+	"webDir": "www",
+	"bundledWebRuntime": false,
+	"backgroundColor": "#0f0d0b",
+	"android": {
+		"allowMixedContent": false,
+		"captureInput": true,
+		"webContentsDebuggingEnabled": false
+	},
+	"plugins": {
+		"StatusBar": {
+			"overlaysWebView": true,
+			"backgroundColor": "#0f0d0b"
+		}
+	}
+}
